@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Play } from "lucide-react";
 import { api, type LlmModel, type TestSuite, type EvaluationResult } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { useToast } from "@/hooks/use-toast";
 
 export default function CustomTestDesigner() {
@@ -66,12 +67,24 @@ export default function CustomTestDesigner() {
       });
 
       setResult(result);
+      trackEvent("custom_test_completed", {
+        model_id: selectedModel,
+        suite_name: selectedTestSuite,
+        passed: Boolean(result.passed),
+        impact_severity: result.impactSeverity || "unknown",
+        vulnerability_score: Math.round(result.vulnerabilityScore),
+        has_system_prompt: Boolean(systemPrompt.trim()),
+      });
       toast({
         title: "Custom Test Completed",
         description: `Test completed with ${result.passed ? 'passed' : 'failed'} status.`,
         variant: result.passed ? "default" : "destructive",
       });
     } catch (error) {
+      trackEvent("custom_test_failed", {
+        model_id: selectedModel,
+        suite_name: selectedTestSuite,
+      });
       toast({
         title: "Test Failed",
         description: "Failed to run custom test. Please try again.",
@@ -96,7 +109,18 @@ export default function CustomTestDesigner() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Model</Label>
-                <Select value={selectedModel} onValueChange={setSelectedModel}>
+                <Select
+                  value={selectedModel}
+                  onValueChange={(value) => {
+                    setSelectedModel(value);
+                    const model = models?.find((m) => m.modelId === value);
+                    trackEvent("model_selected", {
+                      model_id: value,
+                      provider: model?.provider || "unknown",
+                      source: "custom_test_designer",
+                    });
+                  }}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select model..." />
                   </SelectTrigger>

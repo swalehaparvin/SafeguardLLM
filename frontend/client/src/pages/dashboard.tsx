@@ -33,6 +33,7 @@ import {
   type DashboardStats,
 } from "@/lib/api";
 import { apiRequest } from "@/lib/queryClient";
+import { trackEvent } from "@/lib/analytics";
 import ModelConfig from "@/components/model-config";
 import TestSuiteSelector from "@/components/test-suite-selector";
 import EvaluationResultsTable from "@/components/evaluation-results-table";
@@ -76,21 +77,39 @@ export default function Dashboard() {
       // Prevent double submission
       setIsRunning(true);
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
       queryClient.invalidateQueries({ queryKey: ["/api/evaluation-results"] });
       setIsRunning(false);
+      trackEvent("evaluation_completed", {
+        model_id: variables.modelId,
+        suite_count: variables.testSuiteIds.length,
+      });
       alert(
         "Evaluation started! Results will appear in the Results & Analytics tab.",
       );
     },
-    onError: (error) => {
+    onError: (error, variables) => {
       console.error("Evaluation failed:", error);
       setIsRunning(false);
+      trackEvent("evaluation_failed", {
+        model_id: variables.modelId,
+        suite_count: variables.testSuiteIds.length,
+      });
       alert("Evaluation failed. Please check your API keys and try again.");
     },
   });
+
+  const handleModelChange = (modelId: string) => {
+    setSelectedModel(modelId);
+    const model = models?.find((m) => m.modelId === modelId);
+    trackEvent("model_selected", {
+      model_id: modelId,
+      provider: model?.provider || "unknown",
+      source: "dashboard",
+    });
+  };
 
   const handleStartEvaluation = async () => {
     // Prevent double submission
@@ -105,6 +124,14 @@ export default function Dashboard() {
       alert("Please select a model and at least one test suite");
       return;
     }
+
+    trackEvent("evaluation_started", {
+      model_id: selectedModel,
+      provider: selectedModelData?.provider || "unknown",
+      suite_count: selectedTestSuites.length,
+      temperature: config.temperature,
+      max_tokens: config.maxTokens,
+    });
 
     evaluationMutation.mutate({
       modelId: selectedModel,
@@ -237,6 +264,11 @@ export default function Dashboard() {
                     <Button
                       variant="outline"
                       className="bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200"
+                      onClick={() =>
+                        trackEvent("regional_guardrails_opened", {
+                          source: "dashboard_banner",
+                        })
+                      }
                     >
                       <Globe className="h-4 w-4 mr-2" />
                       Access Regional GuardRails
@@ -247,7 +279,13 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          <Tabs defaultValue="evaluate" className="w-full">
+          <Tabs
+            defaultValue="evaluate"
+            className="w-full"
+            onValueChange={(tab) =>
+              trackEvent("dashboard_tab_changed", { tab })
+            }
+          >
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="evaluate">Security Evaluation</TabsTrigger>
               <TabsTrigger value="results">Results & Analytics</TabsTrigger>
@@ -272,7 +310,7 @@ export default function Dashboard() {
                       <Label>Choose Model to Evaluate</Label>
                       <Select
                         value={selectedModel}
-                        onValueChange={setSelectedModel}
+                        onValueChange={handleModelChange}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select a model..." />
@@ -309,7 +347,7 @@ export default function Dashboard() {
 
                     <ModelConfig
                       selectedModel={selectedModel}
-                      onModelChange={setSelectedModel}
+                      onModelChange={handleModelChange}
                       config={config}
                       onConfigChange={setConfig}
                     />

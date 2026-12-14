@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TestTube, Play } from "lucide-react";
 import { api, type TestSuite } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 interface TestSuiteSelectorProps {
   selectedTestSuites: number[];
@@ -28,12 +29,19 @@ export default function TestSuiteSelector({
     queryKey: ['/api/test-suites'],
   });
 
-  const handleSuiteToggle = (suiteId: number, checked: boolean) => {
-    if (checked) {
-      onSelectionChange([...selectedTestSuites, suiteId]);
-    } else {
-      onSelectionChange(selectedTestSuites.filter(id => id !== suiteId));
-    }
+  const handleSuiteToggle = (suite: TestSuite, checked: boolean) => {
+    const nextSelection = checked
+      ? [...selectedTestSuites, suite.id]
+      : selectedTestSuites.filter(id => id !== suite.id);
+
+    onSelectionChange(nextSelection);
+    trackEvent("test_suite_toggled", {
+      suite_id: suite.id,
+      suite_name: suite.name,
+      severity: suite.severity,
+      selected: checked,
+      total_selected: nextSelection.length,
+    });
   };
 
   return (
@@ -51,7 +59,7 @@ export default function TestSuiteSelector({
               <div className="flex items-center space-x-3">
                 <Checkbox
                   checked={selectedTestSuites.includes(suite.id)}
-                  onCheckedChange={(checked) => handleSuiteToggle(suite.id, !!checked)}
+                  onCheckedChange={(checked) => handleSuiteToggle(suite, !!checked)}
                 />
                 <div>
                   <p className="text-sm font-medium">{suite.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</p>

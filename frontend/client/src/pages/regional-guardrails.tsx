@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Shield, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 
 export default function RegionalGuardrails() {
   const [inputText, setInputText] = useState('');
@@ -91,6 +92,7 @@ export default function RegionalGuardrails() {
 
   const validateContent = async (text: string) => {
     setIsValidating(true);
+    const hasArabic = /[\u0600-\u06FF]/.test(text);
     try {
       // Since we're in the frontend, we'll simulate the validation
       // In a real implementation, this would call the backend regional validation API
@@ -108,10 +110,25 @@ export default function RegionalGuardrails() {
 
       const result = await response.json();
       setValidationResult(result);
+      const status = result.status || (result.validation_passed ? 'ALLOW' : 'BLOCK');
+      trackEvent('guardrail_validation_completed', {
+        status,
+        validation_passed: Boolean(result.validation_passed),
+        used_fallback: false,
+        text_length: text.length,
+        has_arabic: hasArabic,
+      });
     } catch (error) {
       // Fallback simulation for demo purposes
       const mockResult = simulateValidation(text);
       setValidationResult(mockResult);
+      trackEvent('guardrail_validation_completed', {
+        status: mockResult.validation_passed ? 'ALLOW' : 'BLOCK',
+        validation_passed: Boolean(mockResult.validation_passed),
+        used_fallback: true,
+        text_length: text.length,
+        has_arabic: hasArabic,
+      });
     } finally {
       setIsValidating(false);
     }
@@ -160,6 +177,13 @@ export default function RegionalGuardrails() {
         result: result
       });
     }
+
+    const passedCount = results.filter((item) => item.result.validation_passed).length;
+    trackEvent('guardrail_test_suite_run', {
+      total_cases: results.length,
+      passed_count: passedCount,
+      blocked_count: results.length - passedCount,
+    });
     
     setValidationResult({
       test_suite: true,

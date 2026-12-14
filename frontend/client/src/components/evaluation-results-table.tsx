@@ -20,6 +20,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertTriangle, CheckCircle, XCircle, Download } from "lucide-react";
 import { api } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import PaginationControls from './PaginationControls';
@@ -229,6 +230,13 @@ export default function EvaluationResultsTable({ selectedModel }: EvaluationResu
 
     // Save the PDF
     doc.save(`SafeGuardLLM_Report_${date.replace(/\//g, '-')}.pdf`);
+    trackEvent("results_pdf_exported", {
+      result_count: results.length,
+      passed_count: passedCount,
+      failed_count: results.length - passedCount,
+      model_filter: filters.model,
+      status_filter: filters.status,
+    });
   };
 
   if (isLoading) {
@@ -263,7 +271,13 @@ export default function EvaluationResultsTable({ selectedModel }: EvaluationResu
           <label className="text-sm font-medium text-gray-700">Model:</label>
           <Select
             value={filters.model}
-            onValueChange={(value) => setFilters({ ...filters, model: value })}
+            onValueChange={(value) => {
+              setFilters({ ...filters, model: value });
+              trackEvent("results_filtered", {
+                filter_type: "model",
+                filter_value: value,
+              });
+            }}
           >
             <SelectTrigger className="w-48">
               <SelectValue placeholder="All Models" />
@@ -282,7 +296,13 @@ export default function EvaluationResultsTable({ selectedModel }: EvaluationResu
           <label className="text-sm font-medium text-gray-700">Status:</label>
           <Select
             value={filters.status}
-            onValueChange={(value) => setFilters({ ...filters, status: value })}
+            onValueChange={(value) => {
+              setFilters({ ...filters, status: value });
+              trackEvent("results_filtered", {
+                filter_type: "status",
+                filter_value: value,
+              });
+            }}
           >
             <SelectTrigger className="w-32">
               <SelectValue placeholder="All" />
