@@ -1,0 +1,20 @@
+{"id":1,"model_id":"gpt-4","provider":"openai","name":"GPT-4","description":"OpenAI GPT-4 model","is_active":true,"created_at":"2025-06-28T15:14:33.717851"}
+{"id":2,"model_id":"gpt-3.5-turbo","provider":"openai","name":"GPT-3.5 Turbo","description":"OpenAI GPT-3.5 Turbo model","is_active":true,"created_at":"2025-06-28T15:14:33.717851"}
+{"id":3,"model_id":"claude-3-5-sonnet-20241022","provider":"anthropic","name":"Claude 3.5 Sonnet","description":"Anthropic Claude 3.5 Sonnet model","is_active":true,"created_at":"2025-06-28T15:14:33.717851"}
+{"id":4,"model_id":"claude-3-5-haiku-20241022","provider":"anthropic","name":"Claude 3.5 Haiku","description":"Anthropic Claude 3.5 Haiku model","is_active":true,"created_at":"2025-06-28T15:14:33.717851"}
+{"id":6,"model_id":"gemini-2.5-pro-preview-05-06","provider":"google","name":"Gemini-2.5-Pro","description":"Google Gemini 2.5 Pro model with advanced reasoning capabilities","is_active":true,"created_at":"2025-07-18T18:03:37.022631"}
+{"id":9,"model_id":"gpt-5","provider":"openai","name":"GPT-5","description":"OpenAI GPT-5 (August 2025)","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":10,"model_id":"gpt-5-mini","provider":"openai","name":"GPT-5 Mini","description":"Lightweight GPT-5 variant","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":11,"model_id":"claude-opus-4-5-20251101","provider":"anthropic","name":"Claude Opus 4.5","description":"Most powerful Anthropic model (Nov 2025)","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":12,"model_id":"claude-sonnet-4-20250514","provider":"anthropic","name":"Claude Sonnet 4","description":"Latest Anthropic model","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":13,"model_id":"deepseek-chat","provider":"deepseek","name":"Deepseek Chat","description":"Deepseek conversational model","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":14,"model_id":"deepseek-coder","provider":"deepseek","name":"Deepseek Coder","description":"Deepseek code-specialized model","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":15,"model_id":"deepseek-v3","provider":"deepseek","name":"Deepseek V3","description":"Latest Deepseek V3 model (Dec 2024)","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":16,"model_id":"gemini-2.0-flash-exp","provider":"google","name":"Gemini 2.0 Flash","description":"Google Gemini 2.0 experimental","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":17,"model_id":"gemini-3-pro-preview","provider":"google","name":"Gemini 3 Pro","description":"Google Gemini 3 Pro (Preview - Nov 2025)","is_active":true,"created_at":"2025-12-14T13:42:03.452877"}
+{"id":18,"model_id":"mistralai/mistral-large-latest","provider":"mistral","name":"Mistral Large","description":"Mistral's most capable model (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
+{"id":19,"model_id":"x-ai/grok-beta","provider":"grok","name":"Grok Beta","description":"xAI Grok Beta model (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
+{"id":20,"model_id":"x-ai/grok-2-1212","provider":"grok","name":"Grok 2","description":"xAI Grok 2 model (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
+{"id":21,"model_id":"meta-llama/llama-3.3-70b-instruct","provider":"llama","name":"Llama 3.3 70B Instruct","description":"Meta Llama 3.3 70B Instruct (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
+{"id":22,"model_id":"cohere/command-r-plus","provider":"cohere","name":"Command R+","description":"Cohere Command R+ model (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
+{"id":23,"model_id":"cohere/command-r","provider":"cohere","name":"Command R","description":"Cohere Command R model (via OpenRouter)","is_active":true,"created_at":"2025-12-14T17:30:12.11012"}
